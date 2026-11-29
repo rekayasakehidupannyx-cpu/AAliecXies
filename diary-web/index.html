@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diariku — Buku Diary Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Latar Ambient Halus ala Antigravity -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+  </div>
+
+  <!-- Halaman Login (tampil sebelum masuk ke web diary) -->
+  <section id="loginScreen" class="login-screen" aria-label="Halaman Login" aria-hidden="false">
+    <canvas id="particleCanvas" class="particle-canvas" aria-hidden="true"></canvas>
+
+    <div class="login-corner-brand" aria-label="Diariku Personal Space">
+      <span class="corner-mark">✦</span>
+      <span><strong>DIARIKU</strong><small>PERSONAL SPACE</small></span>
+    </div>
+
+    <div class="login-intro" aria-hidden="true">
+      <span class="intro-kicker">A QUIET PLACE FOR YOUR THOUGHTS</span>
+      <span class="intro-caption">Setiap cerita punya tempat untuk pulang.</span>
+    </div>
+
+    <button type="button" id="loginEntryBtn" class="login-entry-btn">
+      <span class="entry-btn-label">Masuk</span>
+      <span class="entry-btn-arrow" aria-hidden="true">↗</span>
+    </button>
+
+    <button type="button" id="loginThemeToggleBtn" class="login-theme-toggle" aria-label="Ganti ke tema terang" title="Ganti tema">
+      <span id="loginThemeIcon" aria-hidden="true"></span>
+      <span id="loginThemeLabel">Mode Terang</span>
+    </button>
+
+    <div id="loginCard" class="login-card hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="loginTitle">
+      <div class="login-brand">
+        <div class="login-logo" aria-hidden="true">
+          <img src="assets/crescent-emblem.png" alt="" />
+        </div>
+        <span class="login-pill">Personal Space</span>
+        <button type="button" id="closeLoginBtn" class="login-close-btn" aria-label="Tutup formulir login" title="Tutup">×</button>
+      </div>
+      <h1 id="loginTitle">Selamat datang kembali</h1>
+      <p class="login-subtitle">Silakan login terlebih dahulu untuk membuka ruang catatan pribadimu.</p>
+
+      <form id="loginForm" class="login-form" novalidate>
+        <div class="field-group">
+          <label for="loginUsername">Username</label>
+          <div class="input-wrap">
+            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <input
+              type="text"
+              id="loginUsername"
+              placeholder="Masukkan username..."
+              autocomplete="username"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="loginPassword">Password</label>
+          <div class="input-wrap">
+            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="Masukkan password..."
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" id="togglePasswordBtn" class="password-toggle" aria-label="Tampilkan password" title="Tampilkan password">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="loginError" class="error-text hidden" role="alert">Username atau password salah.</p>
+
+        <button type="submit" class="btn btn-primary btn-full login-submit">
+          Masuk ke Diary
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Lock Screen Overlay (aktif jika PIN diaktifkan) -->
+  <div id="lockScreen" class="lock-screen hidden" aria-hidden="true">
+    <div class="lock-card">
+      <div class="lock-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2>Diariku Terkunci</h2>
+      <p>Masukkan PIN untuk membuka ruang catatan pribadimu.</p>
+      <form id="unlockForm" class="lock-form">
+        <input
+          type="password"
+          id="unlockPinInput"
+          inputmode="numeric"
+          maxlength="8"
+          placeholder="Masukkan PIN..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn btn-primary">Buka Diary</button>
+      </form>
+      <p id="unlockError" class="error-text hidden">PIN salah. Silakan coba lagi.</p>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <!-- Sidebar Kiri: Navigasi, Kalender Mini, dan Ruang Ingatan -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi Diary">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <img src="assets/crescent-emblem.png" alt="" />
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Diariku</h1>
+          <p class="brand-subtitle">Personal Space</p>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" title="Tutup menu" aria-label="Tutup menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <button id="newEntryBtn" class="btn btn-primary btn-full">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Tulis Catatan Baru
+      </button>
+
+      <nav class="nav-section" aria-label="Menu Utama">
+        <button class="nav-item active" data-view="home">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path>
+          </svg>
+          <span>Beranda</span>
+        </button>
+        <button class="nav-item" data-view="all">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>Semua Catatan</span>
+          <span id="countAll" class="badge">0</span>
+        </button>
+        <button class="nav-item" data-view="favorites">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span>Favorit</span>
+          <span id="countFav" class="badge">0</span>
+        </button>
+        <button class="nav-item" data-view="memories">
+          <span class="nav-icon" aria-hidden="true">✧</span>
+          <span>Ruang Kenangan</span>
+        </button>
+        <button class="nav-item" data-view="stats">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Jejak Menulis</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-daily-note"><span class="daily-note-star">✧</span><div><strong>Ruang untuk hari ini</strong><small>Setiap cerita layak disimpan.</small></div></div>
+
+      <!-- Kalender Mini -->
+      <section class="sidebar-card" aria-label="Kalender Catatan">
+        <div class="calendar-header">
+          <button id="prevMonthBtn" class="icon-btn icon-btn-xs" title="Bulan sebelumnya" aria-label="Bulan sebelumnya">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <span id="calendarMonthLabel" class="calendar-title">Bulan</span>
+          <button id="nextMonthBtn" class="icon-btn icon-btn-xs" title="Bulan berikutnya" aria-label="Bulan berikutnya">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+        <button id="clearDateFilterBtn" class="link-btn hidden">Tampilkan semua tanggal</button>
+      </section>
+
+      <!-- Penanda Catatan: pengganti filter mood -->
+      <section class="sidebar-card tag-explorer-card" aria-label="Penanda Catatan">
+        <div class="tag-explorer-heading">
+          <div>
+            <h2 class="sidebar-heading">Ruang Ingatan</h2>
+            <p>Jelajahi cerita lewat penanda</p>
+          </div>
+          <span class="tag-explorer-star" aria-hidden="true">✧</span>
+        </div>
+        <div id="tagFilterList" class="tag-explorer-list"></div>
+        <p id="tagExplorerEmpty" class="tag-explorer-empty">Penanda yang kamu buat akan muncul di sini.</p>
+      </section>
+
+      <!-- Pengaturan Bawah Sidebar -->
+      <div class="sidebar-footer">
+        <button id="themeToggleBtn" class="btn btn-ghost btn-sm" title="Ganti Tema">
+          <span id="themeIcon" class="btn-svg-wrap" aria-hidden="true"></span>
+          <span id="themeLabel">Mode Terang</span>
+        </button>
+        <div class="sidebar-footer-actions">
+          <button id="openSettingsBtn" class="icon-btn" title="Pengaturan & Backup" aria-label="Pengaturan & Backup">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <button id="logoutBtn" class="icon-btn danger" title="Keluar" aria-label="Keluar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Dashboard Celestial: beranda utama setelah login -->
+    <section id="dashboardView" class="celestial-dashboard" aria-label="Beranda Diariku">
+      <header class="dashboard-topbar">
+        <div class="dashboard-search" role="button" tabindex="0" id="dashboardSearchBtn" aria-label="Cari catatan">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+          <span>Cari catatanmu...</span><kbd>Ctrl + K</kbd>
+        </div>
+        <div class="dashboard-top-actions">
+          <button type="button" id="dashboardThemeBtn" class="dashboard-round-btn" aria-label="Ganti tema" title="Ganti tema"><span id="dashboardThemeIcon">☾</span></button>
+          <button type="button" id="dashboardSettingsBtn" class="dashboard-profile-btn" aria-label="Buka pengaturan" title="Pengaturan"><span class="profile-avatar">✦</span><span>Ruang Pribadi</span><span aria-hidden="true">⌄</span></button>
+        </div>
+      </header>
+
+      <div class="dashboard-scroll">
+        <section class="dashboard-hero">
+          <div class="hero-copy">
+            <p class="hero-eyebrow">SELAMAT DATANG KEMBALI,</p>
+            <h2>Penulis <em>Ceritamu</em><span class="hero-sparkle">✦</span></h2>
+            <p class="hero-quote">“Setiap kata, adalah bagian dari perjalananmu.”</p>
+          </div>
+          <div class="hero-celestial-art" aria-hidden="true"><span class="hero-orbit orbit-one"></span><span class="hero-orbit orbit-two"></span><img class="hero-emblem" src="assets/crescent-emblem.png" alt="" /><span class="hero-star star-a">✦</span><span class="hero-star star-b">✧</span><span class="hero-star star-c">✦</span></div>
+        </section>
+
+        <section class="dashboard-main-grid">
+          <article class="dashboard-panel recent-panel">
+            <div class="dashboard-panel-heading"><h3><span>✧</span> Catatan Terbaru</h3><button type="button" id="dashboardSeeAllBtn" class="dashboard-text-link">Lihat Semua <span>→</span></button></div>
+            <button type="button" id="dashboardLatestEntry" class="latest-entry-card">
+              <span class="latest-entry-art" aria-hidden="true"><span>✦</span><small>MEMORY UNDER THE STARS</small></span>
+              <span class="latest-entry-copy"><strong id="dashboardLatestTitle">Belum ada cerita</strong><span id="dashboardLatestExcerpt">Mulailah menulis sesuatu yang ingin kamu simpan. Setiap cerita punya tempat untuk pulang.</span><span class="latest-entry-meta"><span id="dashboardLatestDate">✧ Hari ini</span><span id="dashboardLatestTag" class="latest-entry-tag">Catatan pertama</span></span></span>
+            </button>
+            <div id="dashboardEmptyHint" class="dashboard-empty-hint">✦ Cerita pertamamu bisa dimulai kapan saja.</div>
+          </article>
+
+          <aside class="dashboard-side-stack">
+            <article class="dashboard-panel popular-tags-panel">
+              <div class="dashboard-panel-heading"><h3><span class="tag-heading-icon">◇</span> Tag Populer</h3></div>
+              <div id="dashboardPopularTags" class="dashboard-popular-tags"><span class="dashboard-tag">Refleksi</span><span class="dashboard-tag">Mimpi</span><span class="dashboard-tag">Kehidupan</span></div>
+              <p id="dashboardTagHint" class="dashboard-muted-note">Penanda cerita akan muncul di sini.</p>
+            </article>
+            <button type="button" id="dashboardNewEntryBtn" class="dashboard-create-btn"><span>✎</span> Tulis Catatan Baru <b>✦</b></button>
+          </aside>
+        </section>
+
+        <section class="dashboard-features-section">
+          <div class="dashboard-section-title"><span></span><h3>Fitur Unggulan</h3><span></span></div>
+          <div class="dashboard-feature-grid">
+            <button type="button" class="dashboard-feature-card" data-dashboard-action="command"><span class="feature-icon">⌘</span><strong>Command Palette</strong><small>Akses cepat ke fitur penting</small><kbd>Ctrl + K</kbd></button>
+            <button type="button" class="dashboard-feature-card" data-dashboard-action="focus"><span class="feature-icon">⛶</span><strong>Focus Mode</strong><small>Sembunyikan panel untuk menulis lebih fokus</small><kbd>Ctrl + Shift + F</kbd></button>
+            <button type="button" class="dashboard-feature-card" data-dashboard-action="search"><span class="feature-icon">⌕</span><strong>Quick Search</strong><small>Temukan cerita lama dengan cepat</small><kbd>/</kbd></button>
+            <button type="button" class="dashboard-feature-card" data-dashboard-action="theme"><span class="feature-icon">☼</span><strong>Customize Theme</strong><small>Ubah suasana ruang pribadimu</small><kbd>☼ / ☾</kbd></button>
+            <button type="button" class="dashboard-feature-card" data-dashboard-action="favorites"><span class="feature-icon">♧</span><strong>Favorit &amp; Arsip</strong><small>Simpan cerita yang berarti</small><kbd>☆</kbd></button>
+          </div>
+        </section>
+        <footer class="dashboard-footer-quote">✦ &nbsp; Sebuah ruang kecil untuk cerita yang tak ingin dilupakan. &nbsp; ✦</footer>
+      </div>
+    </section>
+
+    <!-- Kolom Tengah: Pencarian & Daftar Catatan -->
+    <section class="entries-pane" aria-label="Daftar Catatan Diary">
+      <div class="collection-heading" id="collectionHeading">
+        <span class="collection-kicker">DIARIKU · MEMORY ARCHIVE</span>
+        <div class="collection-title-row">
+          <div><h2 id="collectionTitle">Semua Catatan</h2><p id="collectionSubtitle">Setiap halaman menyimpan bagian dari perjalananmu.</p></div>
+          <span class="collection-count" id="collectionCount">0 cerita</span>
+        </div>
+        <div class="collection-rule"><span>✦</span></div>
+      </div>
+      <header class="entries-header">
+        <button id="openSidebarBtn" class="icon-btn mobile-only" title="Buka menu" aria-label="Buka menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="search-box">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Cari judul, isi, atau #tag..."
+            aria-label="Cari catatan"
+          />
+        </div>
+        <button type="button" id="openCommandPaletteBtn" class="command-open-btn" title="Aksi cepat (Ctrl/Cmd + K)" aria-label="Buka aksi cepat">
+          <span aria-hidden="true">⌘</span><kbd> K </kbd>
+        </button>
+        <select id="sortSelect" class="sort-select" aria-label="Urutkan catatan">
+          <option value="newest">Terbaru</option>
+          <option value="oldest">Terlama</option>
+          <option value="title">Judul (A-Z)</option>
+        </select>
+      </header>
+
+      <div id="activeFilterBanner" class="filter-banner hidden">
+        <span id="activeFilterText"></span>
+        <button id="resetFiltersBtn" class="link-btn">Reset</button>
+      </div>
+
+      <div id="entriesList" class="entries-list" role="list">
+        <!-- Item catatan dirender lewat JS -->
+      </div>
+    </section>
+
+    <!-- Kolom Kanan: Editor Catatan / Panel Statistik -->
+    <main class="main-pane" aria-label="Area Menulis Diary">
+      <!-- View Editor -->
+      <section id="editorView" class="editor-view">
+        <div id="emptyEditorState" class="empty-state hidden">
+          <div class="empty-illustration" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </div>
+          <h2>Halaman yang Belum Ditulisi</h2>
+          <p>Setiap bintang menyimpan cerita. Pilih catatanmu atau buka lembar baru untuk memulai.</p>
+          <button id="emptyNewBtn" class="btn btn-primary">Tulis Catatan Pertama</button>
+        </div>
+
+        <div id="editorContainer" class="editor-container">
+          <div class="editor-toolbar">
+            <div class="editor-meta-left">
+              <input type="date" id="entryDateInput" class="date-input" aria-label="Tanggal catatan" />
+              <span class="save-indicator">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="saveStatus" class="save-status">Siap menulis</span>
+              </span>
+            </div>
+            <div class="editor-actions">
+              <button type="button" id="focusModeBtn" class="icon-btn focus-mode-btn" title="Mode Fokus" aria-label="Aktifkan mode fokus">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M21 16v3a2 2 0 0 1-2 2h-3"/>
+                </svg>
+              </button>
+              <button id="promptBtn" class="btn btn-ghost btn-sm" title="Dapatkan ide tulisan">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"></path>
+                </svg>
+                Ide Topik
+              </button>
+              <button id="pinEntryBtn" class="icon-btn" title="Sematkan catatan" aria-label="Sematkan catatan">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 17v5"></path>
+                  <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+                </svg>
+              </button>
+              <button id="favEntryBtn" class="icon-btn" title="Tandai favorit" aria-label="Tandai favorit"></button>
+              <button id="exportMdBtn" class="icon-btn" title="Unduh sebagai Markdown (.md)" aria-label="Unduh sebagai Markdown">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+              </button>
+              <button id="deleteEntryBtn" class="icon-btn danger" title="Hapus catatan" aria-label="Hapus catatan">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="editor-scroll">
+            <div class="editor-canvas">
+              <div class="manuscript-ornament" aria-hidden="true">
+                <span class="ornament-line"></span>
+                <span class="ornament-symbol">✦</span>
+                <span class="manuscript-kicker">CATATAN DI BAWAH LANGIT</span>
+                <span class="ornament-symbol">✦</span>
+                <span class="ornament-line"></span>
+              </div>
+
+              <!-- Kotak Prompt Harian (muncul saat diklik) -->
+              <div id="promptBox" class="prompt-box hidden">
+                <div class="prompt-content">
+                  <span class="prompt-badge">Pemantik Ide</span>
+                  <span id="promptText"></span>
+                </div>
+                <button id="usePromptBtn" class="btn btn-primary btn-sm">Gunakan</button>
+              </div>
+
+              <!-- Input Judul & Tag -->
+              <input
+                type="text"
+                id="entryTitleInput"
+                class="entry-title-input"
+                placeholder="Judul catatan hari ini..."
+                maxlength="120"
+              />
+
+              <div class="tags-bar">
+                <svg class="tags-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                  <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+                <div id="entryTagsContainer" class="tags-container"></div>
+                <input
+                  type="text"
+                  id="tagInput"
+                  class="tag-input"
+                  placeholder="Tambah tag lalu tekan Enter..."
+                  maxlength="24"
+                />
+              </div>
+
+              <div class="rich-toolbar" role="toolbar" aria-label="Pemformatan tulisan">
+                <button type="button" data-editor-command="bold" title="Tebal (Ctrl+B)"><strong>B</strong></button>
+                <button type="button" data-editor-command="italic" title="Miring (Ctrl+I)"><em>I</em></button>
+                <button type="button" data-editor-command="underline" title="Garis bawah (Ctrl+U)"><u>U</u></button>
+                <span class="toolbar-divider"></span>
+                <select id="blockFormatSelect" aria-label="Gaya paragraf">
+                  <option value="P">Paragraf</option><option value="H2">Judul bagian</option><option value="H3">Subjudul</option>
+                </select>
+                <label class="font-picker-label" for="editorFontSelect">Font</label>
+                <select id="editorFontSelect" aria-label="Jenis huruf tulisan" title="Pilih font tulisan">
+                  <option value="georgia">Georgia</option>
+                  <option value="palatino">Palatino</option>
+                  <option value="garamond">Garamond</option>
+                  <option value="book-antiqua">Book Antiqua</option>
+                  <option value="times">Times New Roman</option>
+                  <option value="courier">Typewriter</option>
+                </select>
+                <label class="font-picker-label" for="listStyleSelect">Daftar</label>
+                <select id="listStyleSelect" aria-label="Jenis daftar" title="Pilih daftar berpoin atau bernomor">
+                  <option value="">Pilih jenis</option>
+                  <option value="insertUnorderedList">• Poin</option>
+                  <option value="insertOrderedList">1. Nomor</option>
+                </select>
+                <button type="button" data-editor-command="formatBlock" data-format="blockquote" title="Kutipan">❝ Kutipan</button>
+                <button type="button" id="insertChapterRuleBtn" title="Pemisah bab">✦ Bab</button>
+                <button type="button" id="insertImageBtn" title="Sisipkan gambar">▧ Gambar</button>
+                <input type="file" id="editorImageInput" accept="image/png,image/jpeg,image/webp" hidden />
+                <div id="imageEditTools" class="image-edit-tools hidden" aria-label="Pengaturan gambar terpilih">
+                  <span class="image-tools-label">Gambar</span>
+                  <label for="imageSizeRange">Ukuran</label>
+                  <input id="imageSizeRange" type="range" min="20" max="100" step="5" value="60" />
+                  <output id="imageSizeValue" for="imageSizeRange">60%</output>
+                  <label for="imageAlignSelect">Posisi</label>
+                  <select id="imageAlignSelect" aria-label="Posisi gambar">
+                    <option value="center">Tengah</option><option value="left">Kiri</option><option value="right">Kanan</option>
+                  </select>
+                  <button type="button" id="imageWrapBtn" aria-pressed="false" title="Izinkan teks mengalir di samping gambar">Teks di samping: mati</button>
+                  <button type="button" id="removeEditorImageBtn" class="image-remove-btn" title="Hapus gambar terpilih">Hapus</button>
+                  <span class="image-tools-hint">Seret gambar dengan mouse atau sentuhan untuk memindahkan · teks dapat mengalir dari sisi kiri/kanan.</span>
+                </div>
+              </div>
+              <div
+                id="entryBodyInput"
+                class="entry-body-input rich-editor"
+                contenteditable="true"
+                role="textbox"
+                aria-multiline="true"
+                data-placeholder="Ceritakan harimu di sini... Apa yang kamu rasakan, syukuri, atau pelajari hari ini?"
+                spellcheck="true"
+              ></div>
+            </div>
+          </div>
+
+          <footer class="editor-footer">
+            <span id="wordCountLabel">0 kata · 0 karakter</span>
+            <span id="readingTimeLabel">~0 menit baca</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- View Interactive Memories -->
+      <section id="memoriesView" class="memories-view hidden" aria-label="Ruang Kenangan">
+        <header class="memories-heading">
+          <span class="collection-kicker">DIARIKU · ATLAS OF MEMORIES</span>
+          <h2>Ruang Kenangan <span>✧</span></h2>
+          <p>Setiap cerita adalah cahaya kecil yang membentuk langit perjalananmu.</p>
+        </header>
+        <section class="constellation-panel">
+          <div class="memory-section-heading"><div><span class="memory-eyebrow">PETA CERITA</span><h3>Memory Constellation</h3><p>Pilih bintang untuk membuka kembali catatan yang tersimpan.</p></div><span class="memory-count" id="constellationCount">0 bintang</span></div>
+          <div class="constellation-stage"><canvas id="constellationCanvas" aria-label="Peta bintang catatan"></canvas><div id="constellationEmpty" class="constellation-empty hidden">Langitmu masih menunggu bintang pertama.<br />Mulailah menulis untuk mengisinya.</div></div>
+          <div class="constellation-legend"><span><i></i> Catatan</span><span>✦ Setiap titik menyimpan satu cerita</span></div>
+        </section>
+        <section class="capsule-panel">
+          <div class="memory-section-heading"><div><span class="memory-eyebrow">PESAN UNTUK MASA DEPAN</span><h3>Time Capsule</h3><p>Tulis pesan hari ini, lalu buka ketika waktunya tiba.</p></div><span class="capsule-seal">✉</span></div>
+          <form id="capsuleForm" class="capsule-form">
+            <label>Judul surat<input id="capsuleTitle" type="text" maxlength="80" placeholder="Untuk diriku di masa depan..." required /></label>
+            <label>Pesan<textarea id="capsuleMessage" rows="4" maxlength="3000" placeholder="Apa yang ingin kamu sampaikan kepada dirimu nanti?" required></textarea></label>
+            <div class="capsule-form-bottom"><label>Tanggal dibuka<input id="capsuleDate" type="date" required /></label><button class="btn btn-primary" type="submit">Segel Surat ✦</button></div>
+          </form>
+          <div id="capsuleList" class="capsule-list"></div>
+          <p class="capsule-privacy-note">Surat disimpan di perangkat ini. Fitur ini bukan enkripsi; gunakan perangkat pribadi dan buat backup secara berkala.</p>
+        </section>
+      </section>
+
+      <!-- View Statistik -->
+      <section id="statsView" class="stats-view hidden" aria-label="Statistik Menulis">
+        <div class="stats-inner">
+          <div class="stats-header">
+            <div>
+              <span class="collection-kicker">DIARIKU · CHRONICLE OF WORDS</span>
+              <h2>Jejak Menulismu <span class="stats-title-star">✦</span></h2>
+              <p class="muted-text">Kumpulan kata, hari, dan topik yang pernah kamu abadikan.</p>
+            </div>
+            <button id="backToEditorBtn" class="btn btn-ghost btn-sm">← Kembali Menulis</button>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Total Catatan</span>
+              <strong id="statTotalEntries" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Total Kata Ditulis</span>
+              <strong id="statTotalWords" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Streak Harian</span>
+              <strong id="statStreak" class="stat-value">0 hari</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Penanda Teratas</span>
+              <strong id="statTopTag" class="stat-value">—</strong>
+            </div>
+          </div>
+
+          <div class="stats-panel">
+            <h3>Jejak Topik</h3>
+            <p class="muted-text topic-overview-caption">Hal-hal yang paling sering kamu tulis.</p>
+            <div id="tagOverview" class="tag-overview"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Pengaturan & Backup -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Pengaturan &amp; Keamanan</h2>
+        <button id="closeSettingsBtn" class="icon-btn" aria-label="Tutup pengaturan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-group">
+          <h3>Kunci Privasi (PIN)</h3>
+          <p class="muted-text">Tambahkan PIN agar diary hanya bisa dibuka olehmu di browser ini.</p>
+          <div class="pin-controls">
+            <input type="password" id="newPinInput" inputmode="numeric" maxlength="8" placeholder="PIN baru (4-8 digit)" />
+            <button id="savePinBtn" class="btn btn-primary btn-sm">Simpan PIN</button>
+            <button id="removePinBtn" class="btn btn-ghost btn-sm hidden">Hapus PIN</button>
+          </div>
+          <button id="lockNowBtn" class="btn btn-ghost btn-sm hidden">Kunci Sekarang</button>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="setting-group">
+          <h3>Backup &amp; Pulihkan Data</h3>
+          <p class="muted-text">Semua catatan tersimpan lokal di browser. Ekspor secara berkala untuk cadangan.</p>
+          <div class="backup-actions">
+            <button id="exportJsonBtn" class="btn btn-primary btn-sm">Ekspor Backup (.json)</button>
+            <label class="btn btn-ghost btn-sm file-upload-btn">
+              Impor Backup (.json)
+              <input type="file" id="importJsonInput" accept="application/json" hidden />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aksi Cepat: command palette bergaya Spotlight / One UI -->
+  <div id="commandPalette" class="command-palette hidden" aria-hidden="true">
+    <section class="command-palette-card" role="dialog" aria-modal="true" aria-labelledby="commandPaletteTitle">
+      <div class="command-palette-topline">
+        <span class="command-palette-mark" aria-hidden="true">✦</span>
+        <div>
+          <h2 id="commandPaletteTitle">Aksi Cepat</h2>
+          <p>Jalan pintas untuk ruang tulisanmu</p>
+        </div>
+        <button type="button" id="closeCommandPaletteBtn" class="icon-btn" aria-label="Tutup aksi cepat">×</button>
+      </div>
+      <label class="command-search-wrap">
+        <span aria-hidden="true">⌕</span>
+        <input type="search" id="commandSearch" placeholder="Cari tindakan..." autocomplete="off" />
+        <kbd>ESC</kbd>
+      </label>
+      <div id="commandItems" class="command-items">
+        <button type="button" class="command-item" data-command="new" data-label="catatan baru tulis">
+          <span class="command-item-icon">＋</span><span><strong>Catatan Baru</strong><small>Mulai halaman kosong</small></span><kbd>Alt N</kbd>
+        </button>
+        <button type="button" class="command-item" data-command="focus" data-label="mode fokus menulis">
+          <span class="command-item-icon">◉</span><span><strong>Mode Fokus</strong><small>Sembunyikan panel samping</small><kbd>⌘ ⇧ F</kbd>
+        </button>
+        <button type="button" class="command-item" data-command="theme" data-label="tema gelap terang">
+          <span class="command-item-icon">☾</span><span><strong>Ganti Tema</strong><small>Ubah suasana ruang menulis</small></span>
+        </button>
+        <button type="button" class="command-item" data-command="favorites" data-label="favorit tersimpan">
+          <span class="command-item-icon">☆</span><span><strong>Buka Favorit</strong><small>Lihat cerita yang disimpan</small></span>
+        </button>
+        <button type="button" class="command-item" data-command="memories" data-label="memory constellation time capsule ruang kenangan">
+          <span class="command-item-icon">✧</span><span><strong>Ruang Kenangan</strong><small>Memory Constellation &amp; Time Capsule</small></span>
+        </button>
+        <button type="button" class="command-item" data-command="stats" data-label="statistik jejak menulis">
+          <span class="command-item-icon">✧</span><span><strong>Jejak Menulis</strong><small>Lihat ringkasan tulisanmu</small></span>
+        </button>
+        <button type="button" class="command-item" data-command="search" data-label="cari pencarian">
+          <span class="command-item-icon">⌕</span><span><strong>Cari Catatan</strong><small>Temukan cerita terdahulu</small><kbd>/</kbd>
+        </button>
+        <button type="button" class="command-item" data-command="settings" data-label="pengaturan backup pin">
+          <span class="command-item-icon">⚙</span><span><strong>Pengaturan</strong><small>Keamanan dan backup</small></span>
+        </button>
+      </div>
+      <div class="command-palette-footer"><span>DIARIKU · PERSONAL SPACE</span><span>ESC untuk menutup</span></div>
+    </section>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
