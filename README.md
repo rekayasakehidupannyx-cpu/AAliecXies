@@ -1,2 +1,1 @@
-# AAliecXies
-Personal Diary Application
+
